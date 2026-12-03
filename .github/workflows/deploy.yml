@@ -1,42 +1,1764 @@
-name: Deploy to GitHub Pages
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chapter 5: My Hobby — Game Edukasi Interaktif SD</title>
+  <style>
+    /* =========================================================================
+       1. VARIABEL TEMA & PALET PASTEL CERIA
+       ========================================================================= */
+    :root {
+      --bg-main: #FFFDF7;
+      --bg-sky: #E0F2FE;
+      --bg-peach: #FFEDD5;
+      --bg-mint: #DCFCE7;
+      --bg-lavender: #F3E8FF;
+      --bg-lemon: #FEF9C3;
+      --bg-rose: #FCE7F3;
 
-on:
-  push:
-    branches: [ main ]
+      --primary: #0284C7;
+      --primary-dark: #0369A1;
+      --accent-pink: #EC4899;
+      --accent-pink-dark: #BE185D;
+      --accent-mint: #10B981;
+      --accent-mint-dark: #047857;
+      --accent-amber: #F59E0B;
+      --accent-amber-dark: #B45309;
+      --accent-purple: #8B5CF6;
+      --danger: #EF4444;
 
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      --ink: #1E293B;
+      --ink-soft: #475569;
+      --surface: #FFFFFF;
+      --border-soft: #E2E8F0;
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-pill: 9999px;
 
-      - name: Install and Build
-        run: |
-          cd aplikasi
-          npm install
-          npm run build
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+      --shadow-btn: 0 5px 0 rgba(15, 23, 42, 0.16);
+    }
 
-      - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: aplikasi/dist
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  deploy:
-    needs: build-and-deploy
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', 'Segoe UI', sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 8% 12%, var(--bg-sky) 0%, transparent 26%),
+        radial-gradient(circle at 92% 14%, var(--bg-rose) 0%, transparent 28%),
+        radial-gradient(circle at 15% 88%, var(--bg-mint) 0%, transparent 26%),
+        radial-gradient(circle at 88% 85%, var(--bg-lemon) 0%, transparent 28%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       2. HEADER & NAVIGASI UTAMA
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+    }
+
+    .brand-tag {
+      background: var(--accent-amber);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.4px;
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-stat {
+      background: var(--bg-lemon);
+      border: 2px solid var(--accent-amber);
+      color: var(--accent-amber-dark);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-stars {
+      background: var(--bg-lavender);
+      border: 2px solid var(--accent-purple);
+      color: #5B21B6;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* =========================================================================
+       3. TOMBOL SENTUH BESAR (TACTILE 3D BUTTONS)
+       ========================================================================= */
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      min-height: 52px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      filter: brightness(1.03);
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16) !important;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 13px;
+      font-size: 0.88rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-sky {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--primary-dark);
+    }
+
+    .btn-pink {
+      background: var(--accent-pink);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--accent-pink-dark);
+    }
+
+    .btn-mint {
+      background: var(--accent-mint);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--accent-mint-dark);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--accent-amber-dark);
+    }
+
+    .btn-light {
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid #CBD5E1;
+      box-shadow: 0 4px 0 #CBD5E1;
+    }
+
+    /* =========================================================================
+       4. KONTAINER HALAMAN & TRANSISI
+       ========================================================================= */
+    .wrap {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      flex: 1;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero {
+      text-align: center;
+      background: linear-gradient(135deg, #F0F9FF 0%, #FDF2F8 50%, #F0FDF4 100%);
+      border-color: #BAE6FD;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.55rem);
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--ink-soft);
+      font-size: 1.05rem;
+      max-width: 720px;
+      margin: 0 auto 18px;
+      line-height: 1.5;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 3px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.18s ease;
+    }
+
+    .menu-tile:hover {
+      transform: translateY(-4px);
+    }
+
+    .menu-tile.t-vocab { border-color: #7DD3FC; background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 65%); }
+    .menu-tile.t-qa    { border-color: #F9A8D4; background: linear-gradient(180deg, #FDF2F8 0%, #FFFFFF 65%); }
+    .menu-tile.t-game  { border-color: #6EE7B7; background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 65%); }
+    .menu-tile.t-song  { border-color: #FCD34D; background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 65%); }
+
+    .tile-icon {
+      font-size: 2.6rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .tile-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .tile-desc {
+      font-size: 0.94rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .badge-done {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--bg-mint);
+      color: var(--accent-mint-dark);
+      border: 1.5px solid var(--accent-mint);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* =========================================================================
+       5. FITUR 1: BELAJAR KOSAKATA HOBI (ILUSTRASI SVG + SUARA)
+       ========================================================================= */
+    .vocab-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .hobby-flashcard {
+      background: var(--surface);
+      border: 3px solid #BAE6FD;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .hobby-flashcard.speaking {
+      border-color: var(--accent-pink);
+      background: #FDF2F8;
+      transform: scale(1.02);
+    }
+
+    .svg-stage {
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
+      background: var(--bg-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hobby-en {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .hobby-id {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: var(--bg-lemon);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .hobby-sample {
+      font-size: 0.92rem;
+      color: var(--accent-mint-dark);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       6. FITUR 2: LATIHAN POLA TANYA-JAWAB (WHAT IS YOUR HOBBY?)
+       ========================================================================= */
+    .qa-stage {
+      background: linear-gradient(180deg, #FDF2F8 0%, #FFFFFF 100%);
+      border: 3px solid #F9A8D4;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 14px;
+    }
+
+    .dialogue-bubble {
+      background: var(--surface);
+      border: 2.5px solid #93C5FD;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .dialogue-speaker {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .dialogue-en {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .dialogue-id {
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
+
+    .choice-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .choice-card {
+      background: var(--surface);
+      border: 3px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      min-height: 112px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--ink);
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice-card:active {
+      transform: translateY(4px);
+    }
+
+    .choice-card.selected-like {
+      border-color: var(--accent-mint);
+      background: var(--bg-mint);
+    }
+
+    .choice-card.selected-dislike {
+      border-color: var(--accent-amber);
+      background: var(--bg-lemon);
+    }
+
+    .choice-card.correct {
+      border-color: var(--accent-mint-dark);
+      background: var(--bg-mint);
+    }
+
+    .choice-card.wrong {
+      border-color: var(--danger);
+      background: #FEE2E2;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    /* =========================================================================
+       7. FITUR 3: MINI-GAME TEBAK HOBI & COCOKKAN KALIMAT
+       ========================================================================= */
+    .game-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #E2E8F0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-mint), var(--primary));
+      transition: width 0.3s ease;
+    }
+
+    .guess-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .option-tile {
+      background: var(--surface);
+      border: 3px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      min-height: 115px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: var(--shadow-btn);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .option-tile:active {
+      transform: translateY(4px);
+    }
+
+    .option-tile.correct {
+      background: var(--bg-mint);
+      border-color: var(--accent-mint);
+    }
+
+    .option-tile.wrong {
+      background: #FEE2E2;
+      border-color: var(--danger);
+      animation: shake 0.35s ease;
+    }
+
+    .match-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-btn {
+      width: 100%;
+      min-height: 64px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 3px solid #CBD5E1;
+      background: var(--surface);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 0 #CBD5E1;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .match-btn:active {
+      transform: translateY(3px);
+    }
+
+    .match-btn.picked {
+      border-color: var(--primary);
+      background: var(--bg-sky);
+    }
+
+    .match-btn.matched {
+      border-color: var(--accent-mint);
+      background: var(--bg-mint);
+      color: var(--accent-mint-dark);
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .match-btn.mismatch {
+      border-color: var(--danger);
+      background: #FEE2E2;
+      animation: shake 0.35s ease;
+    }
+
+    /* =========================================================================
+       8. FITUR 4: MY HOBBY SONG & RITME SEDERHANA
+       ========================================================================= */
+    .song-stage {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FDF2F8 100%);
+      border: 3px solid #FCD34D;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-top: 14px;
+    }
+
+    .lyrics-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .lyric-card {
+      background: var(--surface);
+      border: 2.5px solid #E2E8F0;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .lyric-card:hover {
+      border-color: var(--accent-pink);
+    }
+
+    .lyric-card.active-line {
+      border-color: var(--accent-pink);
+      background: #FDF2F8;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.18);
+    }
+
+    .lyric-en {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .lyric-id {
+      font-size: 0.94rem;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
+
+    .lyric-tpr {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-pink-dark);
+      margin-top: 4px;
+    }
+
+    .feedback-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .feedback-banner.show {
+      display: block;
+      animation: popIn 0.22s ease;
+    }
+
+    .feedback-banner.ok {
+      background: var(--bg-mint);
+      border: 2px solid var(--accent-mint);
+      color: var(--accent-mint-dark);
+    }
+
+    .feedback-banner.err {
+      background: #FEE2E2;
+      border: 2px solid var(--danger);
+      color: #991B1B;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER APLIKASI & STATUS PROGRES (LOCALSTORAGE)
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tag">CHAPTER 5</span>
+      <span>My Hobby</span>
+    </div>
+    <div class="topbar-stats">
+      <span class="pill-stat" title="Total Poin Tersimpan">
+        <span>🏆 Poin:</span>
+        <span id="statPoints">0</span>
+      </span>
+      <span class="pill-stars" title="Koleksi Bintang">
+        <span>⭐ Bintang:</span>
+        <span id="statStars">0</span>
+      </span>
+      <button id="btnSound" class="btn btn-light btn-sm" type="button" onclick="toggleSound()">
+        🔊 Suara Aktif
+      </button>
+      <button id="btnResetProgress" class="btn btn-light btn-sm" type="button" onclick="resetProgress()" title="Reset Progres">
+        ↺ Reset
+      </button>
+      <button id="btnHome" class="btn btn-sky btn-sm" type="button" onclick="navigateTo('view-menu')" style="display:none;">
+        🏠 Menu Utama
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- =====================================================================
+         HALAMAN 0: MENU UTAMA
+         ===================================================================== -->
+    <section id="view-menu" class="view active">
+      <div class="card hero">
+        <h1>🎈 My Hobby — Ungkapan Tanya Jawab &amp; Lagu Hobi 🎈</h1>
+        <p>
+          Ayo belajar kosakata hobi, berlatih menjawab <strong>"What is your hobby?"</strong> dengan <strong>I like</strong> atau <strong>I don't like</strong>, bermain tebak hobi &amp; cocokkan kalimat, lalu bernyanyi bersama!
+        </p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+          <button class="btn btn-sky btn-sm" type="button" onclick="speakText('Hello! Welcome to Chapter 5, My Hobby!')">
+            👋 Sapaan Guru (Audio)
+          </button>
+          <span class="pill-stat">📌 Topik Selesai: <span id="statCompletedCount">0</span> / 4</span>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <!-- Kartu Fitur 1 -->
+        <div class="menu-tile t-vocab">
+          <div>
+            <div class="tile-icon">🎨</div>
+            <div class="tile-title" style="color:var(--primary-dark);">1. Belajar Kosakata</div>
+            <p class="tile-desc">
+              Kenali 6 hobi (<em>singing, dancing, swimming, playing football, reading books, riding a bike</em>) lengkap dengan ilustrasi, arti bahasa Indonesia, dan suara pelafalan.
+            </p>
+            <span id="badge-vocab" class="badge-done" style="display:none;">✓ Sudah Dipelajari</span>
+          </div>
+          <button class="btn btn-sky" type="button" onclick="navigateTo('view-vocab')">
+            Mulai Belajar Kosakata
+          </button>
+        </div>
+
+        <!-- Kartu Fitur 2 -->
+        <div class="menu-tile t-qa">
+          <div>
+            <div class="tile-icon">💬😊😟</div>
+            <div class="tile-title" style="color:var(--accent-pink-dark);">2. Tanya Jawab Hobi</div>
+            <p class="tile-desc">
+              Latihan menjawab <em>"What is your hobby?"</em> menggunakan pilihan suka (😊 <strong>I like...</strong>) atau tidak suka (😟 <strong>I don't like...</strong>).
+            </p>
+            <span id="badge-qa" class="badge-done" style="display:none;">✓ Sudah Dilatih</span>
+          </div>
+          <button class="btn btn-pink" type="button" onclick="startQaPractice()">
+            Latihan Tanya Jawab
+          </button>
+        </div>
+
+        <!-- Kartu Fitur 3 -->
+        <div class="menu-tile t-game">
+          <div>
+            <div class="tile-icon">🧩⭐</div>
+            <div class="tile-title" style="color:var(--accent-mint-dark);">3. Mini-Game Hobi</div>
+            <p class="tile-desc">
+              Mainkan <strong>Tebak Hobi</strong> dan <strong>Cocokkan Kalimat</strong> untuk mengumpulkan poin, bintang, dan efek suara seru!
+            </p>
+            <span id="badge-game" class="badge-done" style="display:none;">✓ Sudah Dimainkan</span>
+          </div>
+          <button class="btn btn-mint" type="button" onclick="startMiniGame('guess')">
+            Main Mini-Game
+          </button>
+        </div>
+
+        <!-- Kartu Fitur 4 -->
+        <div class="menu-tile t-song">
+          <div>
+            <div class="tile-icon">🎵🎤</div>
+            <div class="tile-title" style="color:var(--accent-amber-dark);">4. My Hobby Song</div>
+            <p class="tile-desc">
+              Nyanyikan lirik <em>My Hobby Song</em> dengan iringan ritme sederhana, terjemahan Indonesia, dan panduan gerakan TPR.
+            </p>
+            <span id="badge-song" class="badge-done" style="display:none;">✓ Sudah Dinyanyikan</span>
+          </div>
+          <button class="btn btn-amber" type="button" onclick="navigateTo('view-song')">
+            Buka Lagu Hobi
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         HALAMAN 1: BELAJAR KOSAKATA HOBI
+         ===================================================================== -->
+    <section id="view-vocab" class="view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>🎨 Kosakata Hobi (Hobby Vocabulary)</h2>
+            <p style="color:var(--ink-soft); font-size:0.95rem;">
+              Ketuk tombol <strong>Dengarkan</strong> pada setiap kartu untuk mendengar pelafalan bahasa Inggris.
+            </p>
+          </div>
+          <button class="btn btn-mint btn-sm" type="button" onclick="markVocabComplete()">
+            ✓ Selesai Belajar (+15 Poin)
+          </button>
+        </div>
+
+        <div id="vocabCardsContainer" class="vocab-cards-grid"></div>
+        <div id="vocabFeedback" class="feedback-banner"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         HALAMAN 2: LATIHAN POLA TANYA-JAWAB (LIKE / DON'T LIKE)
+         ===================================================================== -->
+    <section id="view-qa" class="view">
+      <div class="card">
+        <div class="section-head">
+          <h2>💬 Latihan Tanya-Jawab Hobi</h2>
+          <span class="pill-stat">Soal <span id="qaStepLabel">1 / 6</span></span>
+        </div>
+
+        <div class="progress-track">
+          <div id="qaProgressBar" class="progress-fill"></div>
+        </div>
+
+        <div class="qa-stage">
+          <div class="dialogue-bubble">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span class="dialogue-speaker">Pertanyaan Teman / Guru</span>
+              <button class="btn btn-sky btn-sm" type="button" onclick="speakCurrentQaQuestion()">
+                🔊 Dengar Pertanyaan
+              </button>
+            </div>
+            <div class="dialogue-en">"What is your hobby?"</div>
+            <div class="dialogue-id">Arti: Apa hobimu?</div>
+          </div>
+
+          <div style="text-align:center; margin-bottom:14px;">
+            <div id="qaHobbyArt" style="display:inline-flex; align-items:center; justify-content:center; width:96px; height:96px; background:#fff; border-radius:22px; border:2px solid #E2E8F0;"></div>
+            <div id="qaHobbyPrompt" style="font-size:1.15rem; font-weight:800; margin-top:8px; color:var(--ink);">
+              Hobi: Singing (Bernyanyi) — Perasaanmu: 😊 Suka
+            </div>
+          </div>
+
+          <p style="font-weight:800; text-align:center; color:var(--ink-soft); margin-bottom:6px;">
+            Pilih kalimat jawaban yang sesuai dengan emoji ekspresi:
+          </p>
+
+          <div id="qaChoices" class="choice-pair"></div>
+
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:10px;">
+            <button id="qaNextBtn" class="btn btn-mint" type="button" onclick="nextQaQuestion()" style="display:none;">
+              Soal Berikutnya →
+            </button>
+          </div>
+
+          <div id="qaFeedback" class="feedback-banner"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         HALAMAN 3: MINI-GAME (TEBAK HOBI & COCOKKAN KALIMAT)
+         ===================================================================== -->
+    <section id="view-game" class="view">
+      <div class="card">
+        <div class="section-head">
+          <h2>🧩 Mini-Game Hobi &amp; Kalimat</h2>
+          <div class="game-tabs">
+            <button id="tabGuess" class="btn btn-mint btn-sm" type="button" onclick="startMiniGame('guess')">
+              🎯 Tebak Hobi
+            </button>
+            <button id="tabMatch" class="btn btn-light btn-sm" type="button" onclick="startMiniGame('match')">
+              🔗 Cocokkan Kalimat
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-game A: Tebak Hobi -->
+        <div id="subgame-guess">
+          <div class="section-head" style="margin-bottom:4px;">
+            <span style="font-weight:800; color:var(--primary-dark);">Ronde <span id="guessRoundText">1 / 6</span></span>
+            <button class="btn btn-amber btn-sm" type="button" onclick="replayGuessAudio()">
+              🔊 Putar Petunjuk Suara
+            </button>
+          </div>
+          <div class="progress-track">
+            <div id="guessProgress" class="progress-fill"></div>
+          </div>
+
+          <div class="card" style="background:var(--bg-lemon); border-color:#FCD34D; text-align:center; padding:18px;">
+            <div style="font-size:0.9rem; font-weight:800; color:var(--accent-amber-dark);">PETUNJUK HOBI</div>
+            <div id="guessClueEn" style="font-size:1.55rem; font-weight:800; margin:6px 0;">I like singing.</div>
+            <div id="guessClueId" style="font-size:1rem; color:var(--ink-soft);">Pilih gambar &amp; nama hobi yang tepat!</div>
+          </div>
+
+          <div id="guessOptions" class="guess-options"></div>
+          <div id="guessFeedback" class="feedback-banner"></div>
+        </div>
+
+        <!-- Sub-game B: Cocokkan Kalimat -->
+        <div id="subgame-match" style="display:none;">
+          <p style="color:var(--ink-soft); font-size:0.98rem;">
+            Ketuk satu kartu <strong>Kalimat Bahasa Inggris</strong> di kiri, lalu ketuk <strong>Arti &amp; Ekspresi</strong> yang cocok di kanan!
+          </p>
+          <div id="matchFeedback" class="feedback-banner" style="margin-top:8px; margin-bottom:8px;"></div>
+          <div class="match-columns">
+            <div id="matchLeftCol" class="match-col"></div>
+            <div id="matchRightCol" class="match-col"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         HALAMAN 4: MY HOBBY SONG & RITME SEDERHANA
+         ===================================================================== -->
+    <section id="view-song" class="view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>🎵 My Hobby Song</h2>
+            <p style="color:var(--ink-soft); font-size:0.95rem;">
+              Tekan <strong>Putar Ritme &amp; Nyanyi</strong> untuk bernyanyi bersama, atau ketuk tiap bait lirik untuk mendengarkannya.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnPlaySong" class="btn btn-pink btn-sm" type="button" onclick="toggleSongPlayback()">
+              ▶️ Putar Ritme &amp; Nyanyi
+            </button>
+            <button class="btn btn-mint btn-sm" type="button" onclick="claimSongReward()">
+              ⭐ Klaim Bintang Lagu (+15 Poin)
+            </button>
+          </div>
+        </div>
+
+        <div class="song-stage">
+          <div id="lyricsList" class="lyrics-box"></div>
+          <div id="songFeedback" class="feedback-banner"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. DATA KOSAKATA, ILUSTRASI SVG, POLA TANYA-JAWAB & LAGU
+       ========================================================================= */
+    const HOBBIES = [
+      {
+        id: 'singing',
+        en: 'Singing',
+        idText: 'Bernyanyi',
+        likeEn: 'I like singing.',
+        dislikeEn: "I don't like singing.",
+        likeId: 'Saya suka bernyanyi.',
+        dislikeId: 'Saya tidak suka bernyanyi.',
+        bg: '#FCE7F3',
+        tpr: 'Pegang mikrofon imajiner & tersenyum ceria'
+      },
+      {
+        id: 'dancing',
+        en: 'Dancing',
+        idText: 'Menari',
+        likeEn: 'I like dancing.',
+        dislikeEn: "I don't like dancing.",
+        likeId: 'Saya suka menari.',
+        dislikeId: 'Saya tidak suka menari.',
+        bg: '#F3E8FF',
+        tpr: 'Gerakkan tangan & ayunkan badan mengikuti irama'
+      },
+      {
+        id: 'swimming',
+        en: 'Swimming',
+        idText: 'Berenang',
+        likeEn: 'I like swimming.',
+        dislikeEn: "I don't like swimming.",
+        likeId: 'Saya suka berenang.',
+        dislikeId: 'Saya tidak suka berenang.',
+        bg: '#E0F2FE',
+        tpr: 'Gerakkan kedua lengan seperti gaya renang'
+      },
+      {
+        id: 'football',
+        en: 'Playing football',
+        idText: 'Bermain sepak bola',
+        likeEn: 'I like playing football.',
+        dislikeEn: "I don't like playing football.",
+        likeId: 'Saya suka bermain sepak bola.',
+        dislikeId: 'Saya tidak suka bermain sepak bola.',
+        bg: '#DCFCE7',
+        tpr: 'Peragakan menendang bola pelan di tempat'
+      },
+      {
+        id: 'reading',
+        en: 'Reading books',
+        idText: 'Membaca buku',
+        likeEn: 'I like reading books.',
+        dislikeEn: "I don't like reading books.",
+        likeId: 'Saya suka membaca buku.',
+        dislikeId: 'Saya tidak suka membaca buku.',
+        bg: '#FEF9C3',
+        tpr: 'Buka kedua telapak tangan seperti membuka buku'
+      },
+      {
+        id: 'biking',
+        en: 'Riding a bike',
+        idText: 'Bersepeda',
+        likeEn: 'I like riding a bike.',
+        dislikeEn: "I don't like riding a bike.",
+        likeId: 'Saya suka bersepeda.',
+        dislikeId: 'Saya tidak suka bersepeda.',
+        bg: '#FFEDD5',
+        tpr: 'Pegang setang imajiner & kayuh kaki di tempat'
+      }
+    ];
+
+    const SONG_LINES = [
+      {
+        en: 'What is your hobby? What is your hobby?',
+        id: 'Apa hobimu? Apa hobimu?',
+        tpr: 'Gerakan TPR: Buka kedua telapak tangan bertanya dengan ramah',
+        notes: [261.63, 293.66, 329.63, 261.63, 261.63, 293.66, 329.63, 261.63]
+      },
+      {
+        en: 'I like singing, I like dancing!',
+        id: 'Saya suka bernyanyi, saya suka menari!',
+        tpr: 'Gerakan TPR: Berpura-pura menyanyi 😊 lalu menari ceria',
+        notes: [329.63, 349.23, 392.00, 392.00, 329.63, 349.23, 392.00, 392.00]
+      },
+      {
+        en: 'Reading books and riding a bike too!',
+        id: 'Membaca buku dan bersepeda juga!',
+        tpr: 'Gerakan TPR: Membuka buku lalu mengayuh sepeda dengan semangat',
+        notes: [392.00, 440.00, 392.00, 349.23, 329.63, 261.63, 392.00, 261.63]
+      },
+      {
+        en: "I don't like swimming, playing football!",
+        id: 'Saya tidak suka berenang, bermain sepak bola!',
+        tpr: 'Gerakan TPR: Ekspresi tidak suka 😟 sambil melambaikan tangan',
+        notes: [261.63, 196.00, 261.63, 261.63, 261.63, 196.00, 261.63, 261.63]
+      }
+    ];
+
+    function getHobbySvg(id, size = 84) {
+      switch (id) {
+        case 'singing':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="44" cy="56" r="24" fill="#FDE68A" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="37" cy="52" r="3" fill="#1E293B"/><circle cx="51" cy="52" r="3" fill="#1E293B"/>
+            <path d="M38 62 Q44 68 50 62" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <rect x="64" y="24" width="14" height="20" rx="7" transform="rotate(25 71 34)" fill="#EC4899" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="66" y1="42" x2="54" y2="62" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+            <text x="14" y="26" font-size="18">♪</text>
+          </svg>`;
+        case 'dancing':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="24" r="11" fill="#FDE68A" stroke="#1E293B" stroke-width="3"/>
+            <path d="M50 35 L50 60 M50 42 L24 30 M50 42 L78 34 M50 60 L32 84 M50 60 L72 78" stroke="#8B5CF6" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <circle cx="50" cy="24" r="11" fill="#FDE68A" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="46" cy="23" r="2" fill="#1E293B"/><circle cx="54" cy="23" r="2" fill="#1E293B"/>
+            <path d="M46 28 Q50 32 54 28" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+          </svg>`;
+        case 'swimming':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="42" cy="40" r="11" fill="#FDE68A" stroke="#1E293B" stroke-width="3"/>
+            <path d="M52 44 L76 32" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+            <path d="M12 66 Q25 56 38 66 T64 66 T90 66" fill="none" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+            <path d="M12 80 Q25 70 38 80 T64 80 T90 80" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+          </svg>`;
+        case 'football':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="52" r="28" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+            <polygon points="50,36 62,45 57,59 43,59 38,45" fill="#1E293B"/>
+            <line x1="50" y1="24" x2="50" y2="36" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="24" y1="44" x2="38" y2="45" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="76" y1="44" x2="62" y2="45" stroke="#1E293B" stroke-width="2.5"/>
+          </svg>`;
+        case 'reading':
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 30 Q30 24 16 30 L16 74 Q30 68 50 74 Z" fill="#FEF08A" stroke="#1E293B" stroke-width="3"/>
+            <path d="M50 30 Q70 24 84 30 L84 74 Q70 68 50 74 Z" fill="#BFDBFE" stroke="#1E293B" stroke-width="3"/>
+            <line x1="50" y1="30" x2="50" y2="74" stroke="#1E293B" stroke-width="3"/>
+            <line x1="24" y1="42" x2="42" y2="40" stroke="#64748B" stroke-width="2.5"/>
+            <line x1="58" y1="40" x2="76" y2="42" stroke="#64748B" stroke-width="2.5"/>
+          </svg>`;
+        case 'biking':
+        default:
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="26" cy="68" r="14" fill="none" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="74" cy="68" r="14" fill="none" stroke="#1E293B" stroke-width="4"/>
+            <path d="M26 68 L46 68 L62 46 L74 68 M46 68 L38 46 L56 46" fill="none" stroke="#EA580C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="58" cy="26" r="9" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
+          </svg>`;
+      }
+    }
+
+    /* =========================================================================
+       2. PENYIMPANAN LOCALSTORAGE & EFEK SUARA (WEB AUDIO + SPEECH SYNTHESIS)
+       ========================================================================= */
+    const STORAGE_KEY = 'chapter5_my_hobby_progress_v1';
+
+    const defaultState = {
+      points: 0,
+      stars: 0,
+      completed: {
+        vocab: false,
+        qa: false,
+        game: false,
+        song: false
+      }
+    };
+
+    let state = loadState();
+    let soundEnabled = true;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          points: Number(parsed.points) || 0,
+          stars: Number(parsed.stars) || 0,
+          completed: {
+            vocab: Boolean(parsed.completed?.vocab),
+            qa: Boolean(parsed.completed?.qa),
+            game: Boolean(parsed.completed?.game),
+            song: Boolean(parsed.completed?.song)
+          }
+        };
+      } catch (err) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Abaikan jika penyimpanan penuh/diblokir
+      }
+      renderHeaderStats();
+    }
+
+    function awardPointsAndStars(pts, starCount = 1, moduleKey = null) {
+      state.points += pts;
+      state.stars += starCount;
+      if (moduleKey && state.completed.hasOwnProperty(moduleKey)) {
+        state.completed[moduleKey] = true;
+      }
+      saveState();
+    }
+
+    function renderHeaderStats() {
+      document.getElementById('statPoints').textContent = state.points;
+      document.getElementById('statStars').textContent = state.stars;
+
+      const keys = ['vocab', 'qa', 'game', 'song'];
+      const doneTotal = keys.filter(k => state.completed[k]).length;
+      document.getElementById('statCompletedCount').textContent = doneTotal;
+
+      document.getElementById('badge-vocab').style.display = state.completed.vocab ? 'inline-block' : 'none';
+      document.getElementById('badge-qa').style.display    = state.completed.qa    ? 'inline-block' : 'none';
+      document.getElementById('badge-game').style.display  = state.completed.game  ? 'inline-block' : 'none';
+      document.getElementById('badge-song').style.display  = state.completed.song  ? 'inline-block' : 'none';
+    }
+
+    function resetProgress() {
+      stopSongPlayback();
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      playSfx('click');
+      showBanner('vocabFeedback', 'Progres & skor telah direset ke 0.', 'ok');
+      showBanner('songFeedback', 'Progres & skor telah direset ke 0.', 'ok');
+    }
+
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.16, delay = 0, wave = 'triangle', volume = 0.18) {
+      if (!soundEnabled) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playSfx(type) {
+      if (!soundEnabled) return;
+      if (type === 'click') {
+        playTone(540, 0.08, 0, 'sine', 0.12);
+      } else if (type === 'correct') {
+        playTone(523.25, 0.13, 0, 'triangle', 0.2);
+        playTone(659.25, 0.13, 0.1, 'triangle', 0.2);
+        playTone(783.99, 0.24, 0.2, 'triangle', 0.22);
+      } else if (type === 'wrong') {
+        playTone(250, 0.17, 0, 'sawtooth', 0.12);
+        playTone(195, 0.22, 0.14, 'sawtooth', 0.12);
+      }
+    }
+
+    function speakText(text, onEndCallback = null) {
+      if (!soundEnabled || !('speechSynthesis' in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.92;
+        utter.pitch = 1.08;
+        if (onEndCallback) {
+          utter.onend = onEndCallback;
+          utter.onerror = onEndCallback;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (onEndCallback) onEndCallback();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btnSound');
+      btn.textContent = soundEnabled ? '🔊 Suara Aktif' : '🔇 Suara Mati';
+      if (!soundEnabled) {
+        stopSongPlayback();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } else {
+        playSfx('click');
+      }
+    }
+
+    function showBanner(id, message, type) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = message;
+      el.className = `feedback-banner show ${type}`;
+    }
+
+    function hideBanner(id) {
+      const el = document.getElementById(id);
+      if (el) el.className = 'feedback-banner';
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       3. NAVIGASI ANTAR HALAMAN
+       ========================================================================= */
+    function navigateTo(viewId) {
+      stopSongPlayback();
+      playSfx('click');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+      document.getElementById('btnHome').style.display = viewId === 'view-menu' ? 'none' : 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       4. FITUR 1: RENDER KARTU KOSAKATA HOBI
+       ========================================================================= */
+    function renderVocabCards() {
+      const container = document.getElementById('vocabCardsContainer');
+      container.innerHTML = '';
+
+      HOBBIES.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'hobby-flashcard';
+        card.id = `card-${item.id}`;
+        card.innerHTML = `
+          <div class="svg-stage" style="background:${item.bg};">
+            ${getHobbySvg(item.id, 84)}
+          </div>
+          <div class="hobby-en">${item.en}</div>
+          <div class="hobby-id">${item.idText}</div>
+          <div class="hobby-sample">"${item.likeEn}"</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+            <button class="btn btn-sky btn-sm" type="button" onclick="pronounceHobby('${item.id}', '${item.en}')">
+              🔊 Kata
+            </button>
+            <button class="btn btn-light btn-sm" type="button" onclick="pronounceHobby('${item.id}', '${item.likeEn}')">
+              💬 Kalimat
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function pronounceHobby(id, phrase) {
+      playSfx('click');
+      const card = document.getElementById(`card-${id}`);
+      if (card) card.classList.add('speaking');
+      speakText(phrase, () => {
+        if (card) card.classList.remove('speaking');
+      });
+      setTimeout(() => {
+        if (card) card.classList.remove('speaking');
+      }, 1800);
+    }
+
+    function markVocabComplete() {
+      playSfx('correct');
+      awardPointsAndStars(15, 1, 'vocab');
+      showBanner('vocabFeedback', '🎉 Hebat! Kamu mendapat +15 Poin dan ⭐ 1 Bintang Kosakata!', 'ok');
+    }
+
+    /* =========================================================================
+       5. FITUR 2: LATIHAN POLA TANYA-JAWAB ("WHAT IS YOUR HOBBY?")
+       ========================================================================= */
+    let qaDeck = [];
+    let qaIdx = 0;
+    let qaAnswered = false;
+
+    function startQaPractice() {
+      navigateTo('view-qa');
+      qaDeck = shuffle(HOBBIES).map((hobby, i) => ({
+        hobby,
+        likes: i % 2 === 0
+      }));
+      qaIdx = 0;
+      renderQaStep();
+    }
+
+    function renderQaStep() {
+      qaAnswered = false;
+      const item = qaDeck[qaIdx];
+      const total = qaDeck.length;
+
+      document.getElementById('qaStepLabel').textContent = `${qaIdx + 1} / ${total}`;
+      document.getElementById('qaProgressBar').style.width = `${(qaIdx / total) * 100}%`;
+      document.getElementById('qaHobbyArt').innerHTML = getHobbySvg(item.hobby.id, 76);
+
+      const moodLabel = item.likes ? '😊 Suka (Like)' : "😟 Tidak Suka (Don't like)";
+      document.getElementById('qaHobbyPrompt').textContent =
+        `Hobi: ${item.hobby.en} (${item.hobby.idText}) — Ekspresimu: ${moodLabel}`;
+
+      hideBanner('qaFeedback');
+      document.getElementById('qaNextBtn').style.display = 'none';
+
+      const choicesBox = document.getElementById('qaChoices');
+      choicesBox.innerHTML = '';
+
+      const options = [
+        {
+          isLikeChoice: true,
+          emoji: '😊',
+          text: item.hobby.likeEn,
+          sub: item.hobby.likeId
+        },
+        {
+          isLikeChoice: false,
+          emoji: '😟',
+          text: item.hobby.dislikeEn,
+          sub: item.hobby.dislikeId
+        }
+      ];
+
+      shuffle(options).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-card';
+        btn.innerHTML = `
+          <span style="font-size:2.3rem;">${opt.emoji}</span>
+          <div style="text-align:left;">
+            <div>${opt.text}</div>
+            <div style="font-size:0.86rem; color:var(--ink-soft); font-weight:600;">${opt.sub}</div>
+          </div>
+        `;
+        btn.onclick = () => selectQaAnswer(btn, opt.isLikeChoice === item.likes, opt.text, opt.sub);
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    function speakCurrentQaQuestion() {
+      playSfx('click');
+      speakText('What is your hobby?');
+    }
+
+    function selectQaAnswer(btnEl, isCorrect, sentenceEn, sentenceId) {
+      if (qaAnswered) return;
+      speakText(sentenceEn);
+
+      if (isCorrect) {
+        qaAnswered = true;
+        btnEl.classList.add('correct');
+        playSfx('correct');
+        const isLast = qaIdx === qaDeck.length - 1;
+        awardPointsAndStars(10, isLast ? 1 : 0, isLast ? 'qa' : null);
+        showBanner(
+          'qaFeedback',
+          `✅ Tepat! "${sentenceEn}" (${sentenceId}) +10 Poin!${isLast ? ' ⭐ Bonus 1 Bintang Latihan Selesai!' : ''}`,
+          'ok'
+        );
+        document.getElementById('qaNextBtn').style.display = 'inline-flex';
+      } else {
+        btnEl.classList.add('wrong');
+        playSfx('wrong');
+        const wanted = qaDeck[qaIdx].likes ? '😊 I like...' : "😟 I don't like...";
+        showBanner('qaFeedback', `❌ Belum tepat! Sesuaikan dengan ekspresi ${wanted}.`, 'err');
+      }
+    }
+
+    function nextQaQuestion() {
+      playSfx('click');
+      qaIdx++;
+      if (qaIdx < qaDeck.length) {
+        renderQaStep();
+      } else {
+        navigateTo('view-menu');
+      }
+    }
+
+    /* =========================================================================
+       6. FITUR 3: MINI-GAME (TEBAK HOBI & COCOKKAN KALIMAT)
+       ========================================================================= */
+    let activeSubgame = 'guess';
+    let guessDeck = [];
+    let guessIdx = 0;
+    let guessLocked = false;
+
+    let pickedLeftId = null;
+    let matchedCount = 0;
+
+    function startMiniGame(mode) {
+      navigateTo('view-game');
+      activeSubgame = mode;
+
+      const tabGuess = document.getElementById('tabGuess');
+      const tabMatch = document.getElementById('tabMatch');
+      const boxGuess = document.getElementById('subgame-guess');
+      const boxMatch = document.getElementById('subgame-match');
+
+      if (mode === 'guess') {
+        tabGuess.className = 'btn btn-mint btn-sm';
+        tabMatch.className = 'btn btn-light btn-sm';
+        boxGuess.style.display = 'block';
+        boxMatch.style.display = 'none';
+
+        guessDeck = shuffle(HOBBIES);
+        guessIdx = 0;
+        renderGuessRound();
+      } else {
+        tabGuess.className = 'btn btn-light btn-sm';
+        tabMatch.className = 'btn btn-mint btn-sm';
+        boxGuess.style.display = 'none';
+        boxMatch.style.display = 'block';
+        renderMatchRound();
+      }
+    }
+
+    function renderGuessRound() {
+      guessLocked = false;
+      const target = guessDeck[guessIdx];
+      const total = guessDeck.length;
+
+      document.getElementById('guessRoundText').textContent = `${guessIdx + 1} / ${total}`;
+      document.getElementById('guessProgress').style.width = `${(guessIdx / total) * 100}%`;
+      document.getElementById('guessClueEn').textContent = `"${target.likeEn}"`;
+      document.getElementById('guessClueId').textContent = `Petunjuk arti: ${target.idText}`;
+      hideBanner('guessFeedback');
+
+      const distractors = shuffle(HOBBIES.filter(h => h.id !== target.id)).slice(0, 3);
+      const choices = shuffle([target, ...distractors]);
+
+      const grid = document.getElementById('guessOptions');
+      grid.innerHTML = '';
+
+      choices.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-tile';
+        btn.innerHTML = `
+          ${getHobbySvg(opt.id, 62)}
+          <span style="font-size:1.05rem;">${opt.en}</span>
+          <span style="font-size:0.84rem; color:var(--ink-soft); font-weight:600;">${opt.idText}</span>
+        `;
+        btn.onclick = () => checkGuessChoice(btn, opt.id === target.id, target);
+        grid.appendChild(btn);
+      });
+
+      speakText(target.likeEn);
+    }
+
+    function replayGuessAudio() {
+      playSfx('click');
+      const target = guessDeck[guessIdx];
+      if (target) speakText(target.likeEn);
+    }
+
+    function checkGuessChoice(btnEl, isRight, target) {
+      if (guessLocked) return;
+      if (isRight) {
+        guessLocked = true;
+        btnEl.classList.add('correct');
+        playSfx('correct');
+        speakText(target.en);
+        const finishedAll = guessIdx === guessDeck.length - 1;
+        awardPointsAndStars(10, finishedAll ? 1 : 0, 'game');
+        showBanner(
+          'guessFeedback',
+          `🎉 Benar! Itu adalah ${target.en} (${target.idText}). +10 Poin!`,
+          'ok'
+        );
+
+        setTimeout(() => {
+          guessIdx++;
+          if (guessIdx < guessDeck.length) {
+            renderGuessRound();
+          } else {
+            showBanner(
+              'guessFeedback',
+              '🏆 Selamat! Kamu menuntaskan Tebak Hobi dan mendapat ⭐ 1 Bintang!',
+              'ok'
+            );
+          }
+        }, 1250);
+      } else {
+        btnEl.classList.add('wrong');
+        playSfx('wrong');
+        showBanner('guessFeedback', '❌ Coba perhatikan petunjuk kalimatnya lagi ya!', 'err');
+      }
+    }
+
+    function renderMatchRound() {
+      pickedLeftId = null;
+      matchedCount = 0;
+      hideBanner('matchFeedback');
+
+      // Pilih 4 pasangan kalimat acak (2 suka, 2 tidak suka)
+      const sample = shuffle(HOBBIES).slice(0, 4).map((h, idx) => {
+        const isLike = idx < 2;
+        return {
+          pairId: `${h.id}-${isLike ? 'like' : 'dislike'}`,
+          enSentence: isLike ? h.likeEn : h.dislikeEn,
+          idLabel: `${isLike ? '😊' : '😟'} ${isLike ? h.likeId : h.dislikeId}`
+        };
+      });
+
+      const leftCol = document.getElementById('matchLeftCol');
+      const rightCol = document.getElementById('matchRightCol');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      shuffle(sample).forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'match-btn';
+        b.dataset.pairId = item.pairId;
+        b.dataset.col = 'left';
+        b.innerHTML = `<span>${item.enSentence}</span><span>🔊</span>`;
+        b.onclick = () => onMatchClick(b, item.enSentence);
+        leftCol.appendChild(b);
+      });
+
+      shuffle(sample).forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'match-btn';
+        b.dataset.pairId = item.pairId;
+        b.dataset.col = 'right';
+        b.innerHTML = `<span>${item.idLabel}</span><span>✨</span>`;
+        b.onclick = () => onMatchClick(b, null);
+        rightCol.appendChild(b);
+      });
+    }
+
+    function onMatchClick(btnEl, speakPhrase) {
+      if (btnEl.classList.contains('matched')) return;
+      if (speakPhrase) speakText(speakPhrase);
+
+      const col = btnEl.dataset.col;
+      const pairId = btnEl.dataset.pairId;
+
+      if (col === 'left') {
+        document.querySelectorAll('#matchLeftCol .match-btn').forEach(el => el.classList.remove('picked'));
+        btnEl.classList.add('picked');
+        pickedLeftId = pairId;
+        playSfx('click');
+        return;
+      }
+
+      // col === 'right'
+      if (!pickedLeftId) {
+        showBanner('matchFeedback', 'Pilih kalimat bahasa Inggris di sebelah kiri terlebih dahulu.', 'err');
+        return;
+      }
+
+      const leftBtn = document.querySelector(`#matchLeftCol .match-btn[data-pair-id="${pickedLeftId}"]`);
+      if (pickedLeftId === pairId) {
+        leftBtn.classList.remove('picked');
+        leftBtn.classList.add('matched');
+        btnEl.classList.add('matched');
+        pickedLeftId = null;
+        matchedCount++;
+        playSfx('correct');
+
+        const allDone = matchedCount === 4;
+        awardPointsAndStars(10, allDone ? 1 : 0, 'game');
+
+        if (allDone) {
+          showBanner('matchFeedback', '🌟 Keren! Semua pasangan kalimat cocok! +40 Poin & ⭐ 1 Bintang!', 'ok');
+        } else {
+          showBanner('matchFeedback', '✅ Cocok! +10 Poin!', 'ok');
+        }
+      } else {
+        btnEl.classList.add('mismatch');
+        if (leftBtn) leftBtn.classList.add('mismatch');
+        playSfx('wrong');
+        showBanner('matchFeedback', '❌ Belum cocok! Coba pasangkan kembali.', 'err');
+        setTimeout(() => {
+          btnEl.classList.remove('mismatch');
+          if (leftBtn) leftBtn.classList.remove('mismatch');
+        }, 450);
+      }
+    }
+
+    /* =========================================================================
+       7. FITUR 4: MY HOBBY SONG & RITME SEDERHANA
+       ========================================================================= */
+    let isSingingSong = false;
+    let songTimers = [];
+
+    function renderSongLyrics() {
+      const list = document.getElementById('lyricsList');
+      list.innerHTML = '';
+
+      SONG_LINES.forEach((line, idx) => {
+        const div = document.createElement('div');
+        div.className = 'lyric-card';
+        div.id = `lyric-line-${idx}`;
+        div.innerHTML = `
+          <div class="lyric-en">🎶 "${line.en}"</div>
+          <div class="lyric-id">${line.id}</div>
+          <div class="lyric-tpr">${line.tpr}</div>
+        `;
+        div.onclick = () => {
+          playSfx('click');
+          highlightLyric(idx);
+          playLineRhythm(line.notes, 0);
+          speakText(line.en);
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function highlightLyric(index) {
+      document.querySelectorAll('.lyric-card').forEach((el, i) => {
+        el.classList.toggle('active-line', i === index);
+      });
+    }
+
+    function playLineRhythm(notes, startOffsetSec) {
+      if (!soundEnabled) return;
+      notes.forEach((freq, i) => {
+        playTone(freq, 0.24, startOffsetSec + i * 0.34, 'triangle', 0.16);
+      });
+    }
+
+    function stopSongPlayback() {
+      isSingingSong = false;
+      songTimers.forEach(id => clearTimeout(id));
+      songTimers = [];
+      document.querySelectorAll('.lyric-card').forEach(el => el.classList.remove('active-line'));
+      const btn = document.getElementById('btnPlaySong');
+      if (btn) btn.textContent = '▶️ Putar Ritme & Nyanyi';
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function toggleSongPlayback() {
+      if (isSingingSong) {
+        stopSongPlayback();
+        return;
+      }
+
+      isSingingSong = true;
+      hideBanner('songFeedback');
+      document.getElementById('btnPlaySong').textContent = '⏹️ Hentikan Lagu';
+
+      const lineDurationMs = 3000;
+      SONG_LINES.forEach((line, idx) => {
+        const timer = setTimeout(() => {
+          if (!isSingingSong) return;
+          highlightLyric(idx);
+          playLineRhythm(line.notes, 0);
+          speakText(line.en);
+        }, idx * lineDurationMs);
+        songTimers.push(timer);
+      });
+
+      const endTimer = setTimeout(() => {
+        stopSongPlayback();
+        showBanner('songFeedback', '🎵 Lagu selesai dinyanyikan! Klik "Klaim Bintang Lagu" untuk mendapat bintang.', 'ok');
+      }, SONG_LINES.length * lineDurationMs + 800);
+      songTimers.push(endTimer);
+    }
+
+    function claimSongReward() {
+      playSfx('correct');
+      awardPointsAndStars(15, 1, 'song');
+      showBanner('songFeedback', '🌟 Yay! Kamu mendapat +15 Poin dan ⭐ 1 Bintang menyanyikan My Hobby Song!', 'ok');
+    }
+
+    /* =========================================================================
+       8. INISIALISASI AWAL
+       ========================================================================= */
+    renderHeaderStats();
+    renderVocabCards();
+    renderSongLyrics();
+  </script>
+</body>
+</html>
